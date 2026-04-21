@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Digital Complaint System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --navy: #0a1628;
+            --blue: #1a3a6b;
+            --accent: #e8a020;
+            --gold: #f5c842;
+            --white: #ffffff;
+            --light: #f0f4ff;
+            --gray: #8899aa;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--navy);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 20% 50%, rgba(26,58,107,0.6) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, rgba(232,160,32,0.15) 0%, transparent 40%),
+                        radial-gradient(ellipse at 60% 80%, rgba(26,58,107,0.4) 0%, transparent 50%);
+            animation: bgMove 8s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+
+        @keyframes bgMove {
+            0% { transform: translate(0,0) rotate(0deg); }
+            100% { transform: translate(2%,2%) rotate(1deg); }
+        }
+
+        /* Floating dots */
+        .dots {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .dot {
+            position: absolute;
+            border-radius: 50%;
+            animation: float linear infinite;
+            opacity: 0.08;
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.08; }
+            90% { opacity: 0.08; }
+            100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1100px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 600px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 40px 120px rgba(0,0,0,0.6);
+        }
+
+        /* Left Panel */
+        .left-panel {
+            background: linear-gradient(145deg, var(--blue) 0%, #0d2244 100%);
+            padding: 60px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(232,160,32,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .college-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--accent), var(--gold));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(232,160,32,0.3);
+        }
+
+        .left-panel h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: var(--white);
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        .left-panel h1 span {
+            color: var(--gold);
+        }
+
+        .left-panel p {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin-bottom: 40px;
+        }
+
+        .features {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.9rem;
+        }
+
+        .feature-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(232,160,32,0.15);
+            border: 1px solid rgba(232,160,32,0.3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            background: var(--white);
+            padding: 50px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .right-panel h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--navy);
+            margin-bottom: 8px;
+        }
+
+        .right-panel .subtitle {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        /* Role Selector */
+        .role-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .role-btn {
+            padding: 14px 8px;
+            border: 2px solid #e5e9f0;
+            border-radius: 14px;
+            background: var(--light);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .role-btn i {
+            font-size: 22px;
+            color: var(--gray);
+            transition: all 0.3s;
+        }
+
+        .role-btn span {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--gray);
+            transition: all 0.3s;
+        }
+
+        .role-btn.active {
+            border-color: var(--blue);
+            background: var(--blue);
+        }
+
+        .role-btn.active i,
+        .role-btn.active span {
+            color: var(--white);
+        }
+
+        .role-btn:hover:not(.active) {
+            border-color: var(--blue);
+            background: rgba(26,58,107,0.05);
+        }
+
+        .role-btn:hover:not(.active) i,
+        .role-btn:hover:not(.active) span {
+            color: var(--blue);
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            font-size: 15px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px 14px 44px;
+            border: 2px solid #e5e9f0;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--navy);
+            background: var(--light);
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--blue);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(26,58,107,0.08);
+        }
+
+        .eye-toggle {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--gray);
+            font-size: 15px;
+            z-index: 2;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--blue), #0d2244);
+            color: var(--white);
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-login:hover::before {
+            left: 100%;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(26,58,107,0.4);
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.88rem;
+            color: var(--gray);
+        }
+
+        .register-link a {
+            color: var(--blue);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .register-link a:hover { text-decoration: underline; }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: var(--danger);
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #15803d;
+        }
+
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+            .left-panel { display: none; }
+            .right-panel { padding: 40px 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dots" id="dots"></div>
+
+<div class="container">
+    <!-- Left Panel -->
+    <div class="left-panel">
+        <div class="college-logo">🎓</div>
+        <h1>Student Digital <span>Complaint</span> System</h1>
+        <p>A centralized platform for students to raise complaints and feedback. Track your issues in real-time and get timely resolutions.</p>
+        <div class="features">
+            <div class="feature-item">
+                <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                <span>Secure & Confidential Complaint Submission</span>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon"><i class="fas fa-clock"></i></div>
+                <span>Real-time Status Tracking</span>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon"><i class="fas fa-headset"></i></div>
+                <span>Dedicated Staff Support Team</span>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
+                <span>Admin Analytics & Reports</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+        <h2>Welcome Back</h2>
+        <p class="subtitle">Select your role and sign in to continue</p>
+
+        <div class="role-selector">
+            <div class="role-btn active" onclick="selectRole('student', this)">
+                <i class="fas fa-user-graduate"></i>
+                <span>Student</span>
+            </div>
+            <div class="role-btn" onclick="selectRole('staff', this)">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <span>Staff</span>
+            </div>
+            <div class="role-btn" onclick="selectRole('admin', this)">
+                <i class="fas fa-user-shield"></i>
+                <span>Admin</span>
+            </div>
+        </div>
+
+        <div class="alert alert-error" id="alertMsg">
+            <i class="fas fa-exclamation-circle"></i> <span id="alertText"></span>
+        </div>
+
+        <form id="loginForm" method="POST" action="php/login_process.php">
+            <input type="hidden" name="role" id="roleInput" value="student">
+
+            <div class="form-group">
+                <label id="userLabel">Student ID</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-id-card"></i>
+                    <input type="text" class="form-control" name="username" id="usernameInput" placeholder="Enter your Student ID" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" class="form-control" name="password" id="passwordInput" placeholder="Enter your password" required>
+                    <i class="fas fa-eye eye-toggle" onclick="togglePassword()" id="eyeIcon"></i>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login">
+                <i class="fas fa-sign-in-alt"></i> &nbsp; Sign In
+            </button>
+        </form>
+
+        <div class="register-link" id="registerLink">
+            New student? <a href="student/register.php">Create Account</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Floating dots
+    const dotsContainer = document.getElementById('dots');
+    for (let i = 0; i < 20; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        const size = Math.random() * 60 + 20;
+        dot.style.cssText = `
+            width: ${size}px; height: ${size}px;
+            left: ${Math.random() * 100}%;
+            background: ${Math.random() > 0.5 ? '#e8a020' : '#1a3a6b'};
+            animation-duration: ${Math.random() * 15 + 10}s;
+            animation-delay: ${Math.random() * 10}s;
+        `;
+        dotsContainer.appendChild(dot);
+    }
+
+    function selectRole(role, el) {
+        document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('roleInput').value = role;
+
+        const labels = { student: 'Student ID', staff: 'Staff ID', admin: 'Username' };
+        const placeholders = { student: 'Enter your Student ID', staff: 'Enter your Staff ID', admin: 'Enter admin username' };
+        document.getElementById('userLabel').textContent = labels[role];
+        document.getElementById('usernameInput').placeholder = placeholders[role];
+        document.getElementById('registerLink').style.display = role === 'student' ? 'block' : 'none';
+    }
+
+    function togglePassword() {
+        const pw = document.getElementById('passwordInput');
+        const icon = document.getElementById('eyeIcon');
+        if (pw.type === 'password') {
+            pw.type = 'text';
+            icon.className = 'fas fa-eye-slash eye-toggle';
+        } else {
+            pw.type = 'password';
+            icon.className = 'fas fa-eye eye-toggle';
+        }
+    }
+
+    // Show error from URL param
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('error')) {
+        const alertMsg = document.getElementById('alertMsg');
+        document.getElementById('alertText').textContent = decodeURIComponent(urlParams.get('error'));
+        alertMsg.style.display = 'block';
+    }
+</script>
+</body>
+</html>
